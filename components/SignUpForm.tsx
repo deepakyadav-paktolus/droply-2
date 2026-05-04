@@ -6,78 +6,86 @@ import { signUpSchema } from '@/schemas/signUpSchema'
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useRouter } from 'next/navigation'
-import { Button, Card, CardFooter, CardHeader, Input, Separator } from "@heroui/react";
+import { Card, CardFooter, Separator } from "@heroui/react";
+import { Button } from "@heroui/button";
 import { AlertCircle, CheckCircle, Eye, EyeOff, Lock, Mail } from 'lucide-react'
+import { Input } from "@heroui/input";
+
 import Link from 'next/link'
 export default function SignUpForm() {
-    const [verifying, setVerifying] = useState(false)
-    const [verificationCode, setVerificationCode] = useState('')
-    const [isSubmitting, setIsSubmitting] = useState(false)
-    const [authError, setAuthError] = useState<string | null>(null)
-    const [verificationError, setVerificationError] = useState<string | null>(null)
-    const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof signUpSchema>>({
-        resolver: zodResolver(signUpSchema)
-    })
-    const [showPassword, setShowPassword] = useState(false);
+  const [verifying, setVerifying] = useState(false)
+  const [verificationCode, setVerificationCode] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [authError, setAuthError] = useState<string | null>(null)
+  const [verificationError, setVerificationError] = useState<string | null>(null)
+  const { register, handleSubmit, formState: { errors } } = useForm<z.infer<typeof signUpSchema>>({
+    resolver: zodResolver(signUpSchema),
+    defaultValues: {
+      email: '',
+      password: '',
+      passwordConfirmation: ''
+    }
+  })
+  const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const router = useRouter()
-    const { signUp, isLoaded, setActive } = useSignUp()
-    const OnSubmit = async (data: z.infer<typeof signUpSchema>) => {
-            if(!isLoaded)  return
-        setIsSubmitting(true)
-        setAuthError(null)
+  const router = useRouter()
+  const { signUp, isLoaded, setActive } = useSignUp()
+  const OnSubmit = async (data: z.infer<typeof signUpSchema>) => {
+    if (!isLoaded) return
+    setIsSubmitting(true)
+    setAuthError(null)
 
-        try {
-          await signUp.create({
-                emailAddress: data.email,
-                password: data.password
-            })
-            await signUp.prepareEmailAddressVerification({ strategy: 'email_code' })
-            setVerifying(true)
-        } catch (error: any) {
-            console.log('signup error:', error)
-            setAuthError(error.errors?.[0]?.message || 'Signup failed Please try again.')
-    } finally{
-        setIsSubmitting(false)
+    try {
+      await signUp.create({
+        emailAddress: data.email,
+        password: data.password
+      })
+      await signUp.prepareEmailAddressVerification({ strategy: 'email_code' })
+      setVerifying(true)
+    } catch (error: any) {
+      console.log('signup error:', error)
+      setAuthError(error.errors?.[0]?.message || 'Signup failed Please try again.')
+    } finally {
+      setIsSubmitting(false)
     }
-    }
-    
+  }
 
-    const handleVerificationSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault()
-        if(!isLoaded || !signUp) return
-        setIsSubmitting(true)
-        setAuthError(null)
-        try {
-          const result =  await signUp.attemptEmailAddressVerification({ code: e.target.code.value })
-            console.log(result)
-            if(result.status === 'complete') {
-                await setActive({ session: result.createdSessionId })
-                router.push('/dashboard')
-            }
-            else{
-                console.error('verification failed')
-                setVerificationError('Verification failed. Please try again.')
-            }
-        } catch (error: any) {
-            console.error('verification error:', error)
-            setVerificationError(error.errors?.[0]?.message || 'Verification failed due to an error. Please try again.')
-        } finally {
-            setIsSubmitting(false)
-        }
-        
+
+  const handleVerificationSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (!isLoaded || !signUp) return
+    setIsSubmitting(true)
+    setAuthError(null)
+    try {
+      const result = await signUp.attemptEmailAddressVerification({ code: e.target.code.value })
+      console.log(result)
+      if (result.status === 'complete') {
+        await setActive({ session: result.createdSessionId })
+        router.push('/dashboard')
+      }
+      else {
+        console.error('verification failed')
+        setVerificationError('Verification failed. Please try again.')
+      }
+    } catch (error: any) {
+      console.error('verification error:', error)
+      setVerificationError(error.errors?.[0]?.message || 'Verification failed due to an error. Please try again.')
+    } finally {
+      setIsSubmitting(false)
     }
-    if (verifying) {
-return (
+
+  }
+  if (verifying) {
+    return (
       <Card className="w-full max-w-md border border-default-200 bg-default-50 shadow-xl">
-        <CardHeader className="flex flex-col gap-1 items-center pb-2">
+        <Card.Header className="flex flex-col gap-1 items-center pb-2">
           <h1 className="text-2xl font-bold text-default-900">
             Verify Your Email
           </h1>
           <p className="text-default-500 text-center">
             We've sent a verification code to your email
           </p>
-        </CardHeader>
+        </Card.Header>
 
         <Separator />
 
@@ -137,26 +145,26 @@ return (
           </div>
         </Card.Content>
       </Card>
-)
+    )
   }
 
   return (
     <Card className="w-full max-w-md border border-default-200 bg-default-50 shadow-xl">
-      <CardHeader className="flex flex-col gap-1 items-center pb-2">
+      <Card.Header className="flex flex-col gap-1 items-center pb-2">
         <h1 className="text-2xl font-bold text-default-900">
           Create Your Account
         </h1>
         <p className="text-default-500 text-center">
           Sign up to start managing your images securely
         </p>
-      </CardHeader>
+      </Card.Header>
 
       <Separator />
 
       <Card.Content className="py-6">
         {authError && (
           <div className="bg-danger-50 text-danger-700 p-4 rounded-lg mb-6 flex items-center gap-2">
-            <AlertCircle className="h-5 w-5 flex-shrink-0" />
+            <AlertCircle className="h-5 w-5 shrink-0" />
             <p>{authError}</p>
           </div>
         )}
@@ -180,7 +188,6 @@ return (
               className="w-full"
             />
           </div>
-
           <div className="space-y-2">
             <label
               htmlFor="password"
@@ -196,7 +203,7 @@ return (
               endContent={
                 <Button
                   isIconOnly
-                  variant="outline"
+                  variant="light"
                   size="sm"
                   onClick={() => setShowPassword(!showPassword)}
                   type="button"
@@ -214,7 +221,6 @@ return (
               className="w-full"
             />
           </div>
-
           <div className="space-y-2">
             <label
               htmlFor="passwordConfirmation"
@@ -248,7 +254,6 @@ return (
               className="w-full"
             />
           </div>
-
           <div className="space-y-4">
             <div className="flex items-start gap-2">
               <CheckCircle className="h-5 w-5 text-primary mt-0.5" />
@@ -258,7 +263,6 @@ return (
               </p>
             </div>
           </div>
-
           <Button
             type="submit"
             color="primary"
@@ -269,12 +273,10 @@ return (
           </Button>
         </form>
       </Card.Content>
-
       <Separator />
-
       <CardFooter className="flex justify-center py-4">
         <p className="text-sm text-default-600">
-          Already have an account?{" "}
+          Already have an account?
           <Link
             href="/sign-in"
             className="text-primary hover:underline font-medium"
