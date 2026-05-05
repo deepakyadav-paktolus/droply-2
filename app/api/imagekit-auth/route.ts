@@ -1,6 +1,6 @@
+import { ImageKit } from '@imagekit';
 import { auth } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
-import ImageKit from '@imagekit';
 
 const imagekit = new ImageKit({
     publicKey: process.env.IMAGEKIT_PUBLIC_KEY || '',

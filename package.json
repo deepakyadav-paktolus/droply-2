@@ -20,6 +20,7 @@
     "@heroui/styles": "^3.0.3",
     "@hookform/resolvers": "^5.2.2",
     "@imagekit/next": "^2.1.5",
+    "imagekit": "^5.0.0",
     "@neondatabase/serverless": "^1.1.0",
     "dotenv": "^17.4.2",
     "drizzle-orm": "^0.45.2",
